@@ -21,8 +21,6 @@ export function ImageCompression(
       `${Encoder}`,
       "-crf",
       `${Bitrate}`,
-      "-preset",
-      "medium",
       "-f",
       "image2",
       "pipe:1",
