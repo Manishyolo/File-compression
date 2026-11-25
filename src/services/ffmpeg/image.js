@@ -2,7 +2,7 @@ import { spawn } from "child_process";
 import ffmpeg from "ffmpeg-static";
 import { presets } from "./presets.js";
 import {ImageEncoders} from "./encoders.js"
-import { parseResolution } from "../../utility/resolution.js";
+import {ImageFormats} from  "./formats.js"
 import { encoderSelection } from "../../utility/encoderSelection.js";
 
 //  function to compress media files using ffmpeg
@@ -11,9 +11,12 @@ export function ImageCompression(
   { userValues, CustomUserValues, request,format },
 ) {
   let ffmpegProcess;
-
+  console.log(format)
+     const normalizedFormat = String(format).trim().toLowerCase().replace(".", "");
   if (request === "custom") {
     const { Encoder, Bitrate } = CustomUserValues;
+    const configurations = ImageFormats[normalizedFormat];
+    console.log("configuration fetched from Formats",configurations);
     ffmpegProcess = spawn(ffmpeg, [
       "-i",
       "pipe:0",

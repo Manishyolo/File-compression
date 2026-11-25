@@ -3,6 +3,7 @@ import FileUpload from "../storage/fileupload.js";
 import fileModel from "../models/File.model.js";
 import { ImageCompression } from "../services/ffmpeg/image.js";
 import { VideoCompression } from "../services/ffmpeg/video.js";
+import { ImageFormats,VideoFormats } from "../services/ffmpeg/formats.js";
 import Busboy from "busboy";
 import path from "path";
 import fs from "fs";
@@ -132,7 +133,7 @@ busboy.on("file", async function (fieldname, file, info) {
       if (type === "image") {
         console.log("image detected");
         console.log(info);
-        const { outputstream, finished } = ImageCompression(file,{CustomUserValues,request});
+        const { outputstream, finished } = ImageCompression(file,{CustomUserValues,request,format});
 
         const uploadedfile = await FileUpload(
           outputstream,
@@ -204,4 +205,11 @@ busboy.on("file", async function (fieldname, file, info) {
       message: error,
     });
   }
+}
+
+export function CustomFileCompressionOptions(req,res){
+         res.status(200).json({
+              ImageConfig:ImageFormats,
+              VideoConfig:VideoFormats
+         })
 }
