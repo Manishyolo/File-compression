@@ -4,6 +4,7 @@ import {
   imageEncoderMap,
   videoEncoderMap,
 } from "../services/ffmpeg/encoders.js";
+import { ImageFormats,VideoFormats } from "../services/ffmpeg/formats.js";
 
 export const encoderSelection = (format) => {
   // -----------------------------------------
@@ -27,21 +28,17 @@ console.log(format)
   //    exists in your encoder arrays
   // -----------------------------------------
 
-  const imageEncoder = imageEncoderMap[normalizedFormat];
-
-  if (imageEncoder) {
-    // Prevent returning an encoder that FFmpeg
-    // does not exist in your supported list.
-    if (!ImageEncoders.includes(imageEncoder)) {
-      throw new Error(`Image encoder "${imageEncoder}" is not supported`);
-    }
-
+  const imageEncoder = ImageFormats[normalizedFormat];
+  console.log(imageEncoder); 
+  
+  if (!imageEncoder) throw new Error(`Image encoder "${imageEncoder}" is not supported`)
+    
+   const  {codec} = imageEncoder;
     return {
       format: normalizedFormat,
       type: "image",
-      encoder: imageEncoder,
+      encoder: codec,
     };
-  }
 
   const videoEncoder = videoEncoderMap[normalizedFormat];
 
