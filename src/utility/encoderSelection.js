@@ -1,62 +1,61 @@
+
 import {
-  ImageEncoders,
-  VideoEncoders,
-  imageEncoderMap,
-  videoEncoderMap,
-} from "../services/ffmpeg/encoders.js";
-import { ImageFormats,VideoFormats } from "../services/ffmpeg/formats.js";
+  ImageFormats,
+  VideoFormats,
+} from "../services/ffmpeg/formats.js";
 
 export const encoderSelection = (format) => {
-  // -----------------------------------------
   // 1. Validate input
-  // -----------------------------------------
-console.log(format)
   if (!format) {
     throw new Error("Format not provided");
   }
 
-  // Convert to lowercase and remove unnecessary spaces/dots.
-  // Examples:
-  // " JPG "  -> "jpg"
-  // ".PNG"   -> "png"
-  // "WebP"   -> "webp"
-  const normalizedFormat = String(format).trim().toLowerCase().replace(".", "");
+  // 2. Normalize format
+  const normalizedFormat = String(format)
+    .trim()
+    .toLowerCase()
+    .replace(/^\./, "");
 
+  // 3. Check image formats
+  const imageFormat = ImageFormats[normalizedFormat];
 
-  // -----------------------------------------
-  // 4. Check if the selected encoder actually
-  //    exists in your encoder arrays
-  // -----------------------------------------
+  if (imageFormat) {
+    const encoder = imageFormat.encoders[0];
 
-  const imageEncoder = ImageFormats[normalizedFormat];
-  console.log(imageEncoder); 
-  
-  if (!imageEncoder) throw new Error(`Image encoder "${imageEncoder}" is not supported`)
-    
-   const  {codec} = imageEncoder;
+    if (!encoder) {
+      throw new Error(
+        `No encoder available for image format "${normalizedFormat}"`
+      );
+    }
+
     return {
       format: normalizedFormat,
       type: "image",
-      encoder: codec,
+      encoder: encoder.id,
     };
+  }
 
-  const videoEncoder = videoEncoderMap[normalizedFormat];
+  // 4. Check video formats
+  const videoFormat = VideoFormats[normalizedFormat];
 
-  if (videoEncoder) {
-    if (!VideoEncoders.includes(videoEncoder)) {
-      throw new Error(`Video encoder "${videoEncoder}" is not supported`);
+  if (videoFormat) {
+    const encoder = videoFormat.encoders[0];
+
+    if (!encoder) {
+      throw new Error(
+        `No encoder available for video format "${normalizedFormat}"`
+      );
     }
 
     return {
       format: normalizedFormat,
       type: "video",
-      encoder: videoEncoder,
+      encoder: encoder.id,
     };
   }
 
-  // -----------------------------------------
-  // 5. Format wasn't found
-  // -----------------------------------------
-
-  throw new Error(`File format "${normalizedFormat}" is not supported`);
+  // 5. Unsupported format
+  throw new Error(
+    `File format "${normalizedFormat}" is not supported`
+  );
 };

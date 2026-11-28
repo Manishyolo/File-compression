@@ -1,22 +1,22 @@
 import { spawn } from "child_process";
 import ffmpeg from "ffmpeg-static";
 import { presets } from "./presets.js";
-import {ImageEncoders} from "./encoders.js"
-import {ImageFormats} from  "./formats.js"
+import { ImageEncoders } from "./encoders.js";
+import { ImageFormats } from "./formats.js";
 import { encoderSelection } from "../../utility/encoderSelection.js";
 
 //  function to compress media files using ffmpeg
 export function ImageCompression(
   file,
-  { userValues, CustomUserValues, request,format },
+  { userValues, CustomUserValues, request, format },
 ) {
   let ffmpegProcess;
-  console.log(format)
-     const normalizedFormat = String(format).trim().toLowerCase().replace(".", "");
+  console.log(format);
+  const normalizedFormat = String(format).trim().toLowerCase().replace(".", "");
   if (request === "custom") {
     const { Encoder, Bitrate } = CustomUserValues;
     const configurations = ImageFormats[normalizedFormat];
-    console.log("configuration fetched from Formats",configurations);
+    console.log("configuration fetched from Formats", configurations);
     ffmpegProcess = spawn(ffmpeg, [
       "-i",
       "pipe:0",
@@ -30,11 +30,12 @@ export function ImageCompression(
     ]);
   } else {
     const { CompressionLevel } = userValues;
-   
-    const {type,encoder} = encoderSelection(format)
+
+    const { type, encoder } = encoderSelection(format);
+    console.log("this is a encoder", encoder);
 
     presets.ImagePrebuildPresets[CompressionLevel].argus[3] = encoder;
-    console.log( presets.ImagePrebuildPresets[CompressionLevel].argus[3])
+    console.log(presets.ImagePrebuildPresets[CompressionLevel].argus[3]);
     ffmpegProcess = spawn(
       ffmpeg,
       presets.ImagePrebuildPresets[CompressionLevel].argus,
